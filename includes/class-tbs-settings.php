@@ -8,7 +8,6 @@ function tbs_booking_settings_menu() {
 
 function tbs_settings_page_html() {
     if (isset($_POST['tbs_save']) && isset($_POST['tbs_nonce']) && wp_verify_nonce($_POST['tbs_nonce'], 'tbs_save_settings')) {
-        // Child and Toddler fields removed from saving logic
         $fields = ['tbs_woo_product_id', 'tbs_lug', 'tbs_bik', 'tbs_rdo', 'tbs_rpu', 'tbs_airports', 'tbs_transits'];
         foreach($fields as $field) {
             if(isset($_POST[$field])) update_option($field, sanitize_text_field($_POST[$field]));
@@ -22,7 +21,8 @@ function tbs_settings_page_html() {
 
     $active_tab = isset($_GET['tab']) ? $_GET['tab'] : 'general';
     
-    $def_fw = "5:00 AM | S1-A | Clyde North | 6:45 AM | Melbourne Airport | 0\n10:00 AM | S2-A | Clyde North | 11:45 AM | Melbourne Airport | 0\n2:00 PM | S3-A | Clyde North | 3:45 PM | Melbourne Airport | 0";
+    // সেটিংস পেজের ব্যাকআপ ডিফল্ট টাইম ও রুট নতুন করে সেট করা হলো
+    $def_fw = "5:00 AM | S1-A | Clyde North | 6:45 AM | Melbourne Airport | 0\n11:30 AM | S2-A | Clyde North | 1:20 PM | Melbourne Airport | 0\n4:30 PM | S3-A | Clyde North | 6:20 PM | Melbourne Airport | 0";
     $def_rt = "7:30 AM | R1-A | Melbourne Airport | 9:15 AM | Clyde North | 0\n12:30 PM | R2-A | Melbourne Airport | 2:15 PM | Clyde North | 0";
     ?>
     <style>

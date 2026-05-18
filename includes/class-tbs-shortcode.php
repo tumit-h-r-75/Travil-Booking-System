@@ -17,7 +17,8 @@ function tbs_render_booking_form() {
     $airport_html = ''; foreach($airports as $s) $airport_html .= '<option value="'.esc_attr(trim($s)).'">'.trim($s).'</option>';
     $transit_html = ''; foreach($transits as $s) $transit_html .= '<option value="'.esc_attr(trim($s)).'">'.trim($s).'</option>';
 
-    $def_fw = "5:00 AM | S1-A | Clyde North | 6:45 AM | Melbourne Airport | 0\n10:00 AM | S2-A | Clyde North | 11:45 AM | Melbourne Airport | 0\n2:00 PM | S3-A | Clyde North | 3:45 PM | Melbourne Airport | 0";
+    // কোড লেভেলে ক্লায়েন্টের নতুন টাইম ডিফল্ট সেট করা হলো
+    $def_fw = "5:00 AM | S1-A | Clyde North | 6:45 AM | Melbourne Airport | 0\n11:30 AM | S2-A | Clyde North | 1:20 PM | Melbourne Airport | 0\n4:30 PM | S3-A | Clyde North | 6:20 PM | Melbourne Airport | 0";
     $def_rt = "7:30 AM | R1-A | Melbourne Airport | 9:15 AM | Clyde North | 0\n12:30 PM | R2-A | Melbourne Airport | 2:15 PM | Clyde North | 0";
     
     $fw_raw = wp_unslash(get_option('tbs_fw_schedules', $def_fw));
@@ -56,7 +57,7 @@ function tbs_render_booking_form() {
             <ul style="margin:5px 0 0 20px; padding:0; font-size:14px; color:#475569; line-height: 1.5;">
                 <li>All bookings must be made with a minimum of <strong>12 hours prior notice</strong>.</li>
                 <li><strong>Full prepayment</strong> is required to confirm and secure your airport shuttle seat.</li>
-                <li>Each trip has <strong>ONLY 9 SEATS AVAILABLE</strong>. Once full, bookings close immediately.</li>
+                <li>Each trip has <strong>ONLY 10 SEATS AVAILABLE</strong>. Once full, bookings close immediately.</li>
                 <li>Please arrive <strong>5 minutes early</strong> before your service departure window.</li>
             </ul>
         </div>
@@ -88,8 +89,8 @@ function tbs_render_booking_form() {
                     <label class="tbs-label-col">Toddler (Under 3)</label>
                     <div class="tbs-qty-control"><button type="button" class="tbs-qty-btn minus">-</button><input type="text" id="qty_to" value="0" readonly><button type="button" class="tbs-qty-btn plus">+</button></div>
                 </div>
-                <p id="tbs-pax-warning" style="font-size:12.5px; color:#d32f2f; font-weight:600; margin-top:5px; display:none;">⚠️ Maximum limit reached! We can only accommodate up to 9 passengers per shuttle.</p>
-                <p style="font-size:12px; color:#555; margin-top:5px;">*Pricing structure: Single Passenger = $69 | Family (2 Adults) = $99 | Extra person/child = +$20 each.</p>
+                <p id="tbs-pax-warning" style="font-size:12.5px; color:#d32f2f; font-weight:600; margin-top:5px; display:none;">⚠️ Maximum limit reached! We can only accommodate up to 10 passengers per shuttle.</p>
+                <p style="font-size:12px; color:#555; margin-top:5px;">*Pricing structure: Single Passenger = $69 | Family (2 Adults) = $99 | Extra Adult/Toddler = +$20 each | Extra Child = +$25 each.</p>
             </div>
 
             <div class="tbs-section">
@@ -243,19 +244,18 @@ function tbs_render_booking_form() {
             let inp = $(this).siblings('input');
             let val = parseInt(inp.val(), 10) || 0;
             
-            // Calculate hypothetical next total to avoid crossing 9 passengers
             if ($(this).hasClass('plus')) {
                 let ad = parseInt($('#qty_ad').val(), 10) || 0;
                 let ch = parseInt($('#qty_ch').val(), 10) || 0;
                 let to = parseInt($('#qty_to').val(), 10) || 0;
                 
+                // হার্ড লিমিট সর্বোচ্চ ৯ জন চেক করা হলো
                 if ((ad + ch + to) >= 9 && (inp.attr('id') === 'qty_ad' || inp.attr('id') === 'qty_ch' || inp.attr('id') === 'qty_to')) {
                     $('#tbs-pax-warning').slideDown();
                     return;
                 }
                 inp.val(val + 1);
             } else if ($(this).hasClass('minus') && val > 0) {
-                // Keep at least 1 adult if trying to minus adult
                 if(inp.attr('id') === 'qty_ad' && val <= 1) return;
                 inp.val(val - 1);
                 $('#tbs-pax-warning').slideUp();
@@ -293,7 +293,6 @@ function tbs_render_booking_form() {
                     if(diffHrs >= 12) {
                         hasAvailableTime = true;
                         
-                        // Injection of dynamic pickup window based on time configs
                         let windowNotice = '';
                         if(row.time.trim() === '5:00 AM') {
                             windowNotice = '<span class="tbs-window-notice" style="color:#d9534f; font-weight:bold;">(Window: 4:50 AM - 5:00 AM | Departs sharp at 5:00 AM)</span>';
@@ -308,8 +307,9 @@ function tbs_render_booking_form() {
                             windowNotice = `<span class="tbs-window-notice">(Window: ${displayHour}:${startMinStr} ${ampm} - ${row.time})</span>`;
                         }
 
+                        // এখানে AJAX এর মাধ্যমে ডাটাবেজ থেকে লাইভ সিট খালি আছে কিনা তার কন্ডিশন বসানো যাবে
                         let html = `<tr>
-                            <td><input type="radio" name="${radioName}" value="${row.time} - ${row.srv}" checked></td>
+                            <td><input type="radio" name="${radioName}" value="${row.time} - ${row.srv}" data-time="${row.time}" checked></td>
                             <td><strong>${row.time}</strong>${windowNotice}</td>
                             <td>${row.srv}</td>
                             <td>${reqPickup}</td>
@@ -325,7 +325,7 @@ function tbs_render_booking_form() {
             }
         }
 
-        // 5. Search Button Action with Date Sequence Validation
+        // 5. Search Button Action with Real-time DB Capacity Check
         $('#tbs_search_btn').click(function() {
             let fwDate = $('#fw_date').val();
             let rtDate = $('#rt_date').val();
@@ -336,7 +336,6 @@ function tbs_render_booking_form() {
             if(!fwDate) return alert('Please select a Date for Forward Journey.');
             if(isReturn && !rtDate) return alert('Please select a Date for Return Journey.');
             
-            // Date Sequence Lock
             if(isReturn && (new Date(rtDate) < new Date(fwDate))) {
                 return alert('Error: Return Journey date cannot be earlier than Forward Journey date.');
             }
@@ -364,14 +363,48 @@ function tbs_render_booking_form() {
                 $('#tbs_rt_services_wrapper').hide();
             }
 
-            $('#tbs_step_2').slideDown();
-            $('html, body').animate({ scrollTop: $("#tbs_step_2").offset().top - 50 }, 500);
-            calcFare();
+            // প্রথম রেন্ডারের পর সিলেক্টেড টাইমের সিট রিয়েল-টাইম ডাটাবেজ থেকে ভ্যালিডেশন করা
+            checkLiveSeatsAndProceed();
         });
 
-        $(document).on('change', 'input[type="radio"]', calcFare);
+        function checkLiveSeatsAndProceed() {
+            let fwDate = $('#fw_date').val();
+            let selectedSvc = $('input[name="fw_srv"]:checked').data('time');
+            let ad = parseInt($('#qty_ad').val(), 10) || 0, ch = parseInt($('#qty_ch').val(), 10) || 0, to = parseInt($('#qty_to').val(), 10) || 0;
+            let totalPax = ad + ch + to;
 
-        // 6. Updated Client Matrix Pricing Algorithm ($69 Single, $99 Family, +$20 Extras)
+            if(!selectedSvc) {
+                $('#tbs_step_2').slideDown();
+                calcFare();
+                return;
+            }
+
+            // AJAX এর মাধ্যমে ব্যাকএন্ড থেকে সিট বুকিং স্টেটাস চেক করা
+            $.post('<?php echo admin_url('admin-ajax.php'); ?>', {
+                action: 'tbs_check_available_seats',
+                date: fwDate,
+                service: selectedSvc
+            }, function(res) {
+                if(res.success) {
+                    if(totalPax > res.data.available) {
+                        alert('Sorry! This specific shuttle only has ' + res.data.available + ' seats left. Please reduce passengers or select another time/date.');
+                        $('#tbs_step_2').slideUp();
+                    } else {
+                        $('#tbs_step_2').slideDown();
+                        $('html, body').animate({ scrollTop: $("#tbs_step_2").offset().top - 50 }, 500);
+                        calcFare();
+                    }
+                } else {
+                    $('#tbs_step_2').slideDown();
+                    calcFare();
+                }
+            });
+        }
+
+        $(document).on('change', 'input[name="fw_srv"]', checkLiveSeatsAndProceed);
+        $(document).on('change', 'input[name="rt_srv"]', calcFare);
+
+        // 6. Updated Pricing Logic (Child = $25, Others = $20)
         function calcFare() {
             let isReturn = $('#tbs_trip_type').val() === 'return';
 
@@ -383,13 +416,15 @@ function tbs_render_booking_form() {
             let ratePerWay = 0;
             
             if (totalPax === 1) {
-                ratePerWay = 69; // Single person rate
+                ratePerWay = 69; 
             } else if (totalPax >= 2) {
-                // 2 Adults (or first 2 pax) = $99 Family base rate
                 ratePerWay = 99;
-                // Every extra person after the first 2 costs $20
+                
                 if (totalPax > 2) {
-                    ratePerWay += (totalPax - 2) * 20;
+                    let extraPaxCount = totalPax - 2;
+                    let extraChildren = Math.min(ch, extraPaxCount);
+                    let extraOthers = extraPaxCount - extraChildren; 
+                    ratePerWay += (extraChildren * 25) + (extraOthers * 20);
                 }
             }
             
