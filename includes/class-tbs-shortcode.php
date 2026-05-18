@@ -51,12 +51,13 @@ function tbs_render_booking_form() {
     ob_start(); ?>
     
     <div class="tbs-wrapper">
-        <div style="background:#fff9e6; border-left:4px solid #ffb300; padding:15px; margin-bottom:25px; border-radius:4px;">
-            <strong style="color:#b37d00; font-size:16px;">IMPORTANT BOOKING NOTICE:</strong>
-            <ul style="margin:5px 0 0 20px; padding:0; font-size:14px; color:#555;">
+        <div style="background:#fff9e6; border-left:4px solid #b6c740; padding:15px; margin-bottom:25px; border-radius:4px;">
+            <strong style="color:#1c2333; font-size:16px;">⚠️ IMPORTANT BOOKING NOTICE:</strong>
+            <ul style="margin:5px 0 0 20px; padding:0; font-size:14px; color:#475569; line-height: 1.5;">
                 <li>All bookings must be made with a minimum of <strong>12 hours prior notice</strong>.</li>
                 <li><strong>Full prepayment</strong> is required to confirm and secure your airport shuttle seat.</li>
-                <li>Due to limited daily seating (Max 10 passengers), early bookings are highly recommended.</li>
+                <li>Each trip has <strong>ONLY 9 SEATS AVAILABLE</strong>. Once full, bookings close immediately.</li>
+                <li>Please arrive <strong>5 minutes early</strong> before your service departure window.</li>
             </ul>
         </div>
 
@@ -76,7 +77,7 @@ function tbs_render_booking_form() {
             <div class="tbs-section">
                 <h2 class="tbs-title">Tickets</h2>
                 <div class="tbs-row align-center tbs-ticket-row">
-                    <label class="tbs-label-col">Adult Ticket (Fare calculated dynamically together)</label>
+                    <label class="tbs-label-col">Adult Ticket</label>
                     <div class="tbs-qty-control"><button type="button" class="tbs-qty-btn minus">-</button><input type="text" id="qty_ad" value="1" readonly><button type="button" class="tbs-qty-btn plus">+</button></div>
                 </div>
                 <div class="tbs-row align-center tbs-ticket-row">
@@ -87,7 +88,8 @@ function tbs_render_booking_form() {
                     <label class="tbs-label-col">Toddler (Under 3)</label>
                     <div class="tbs-qty-control"><button type="button" class="tbs-qty-btn minus">-</button><input type="text" id="qty_to" value="0" readonly><button type="button" class="tbs-qty-btn plus">+</button></div>
                 </div>
-                <p style="font-size:12px; color:#777; margin-top:5px;">*Pricing structure: 1 Pax = $66, 2 Pax = $99, 3 Pax = $119, 4 Pax = $139, 5 Pax = $159. Saves more when traveling together!</p>
+                <p id="tbs-pax-warning" style="font-size:12.5px; color:#d32f2f; font-weight:600; margin-top:5px; display:none;">⚠️ Maximum limit reached! We can only accommodate up to 9 passengers per shuttle.</p>
+                <p style="font-size:12px; color:#555; margin-top:5px;">*Pricing structure: Single Passenger = $69 | Family (2 Adults) = $99 | Extra person/child = +$20 each.</p>
             </div>
 
             <div class="tbs-section">
@@ -106,7 +108,7 @@ function tbs_render_booking_form() {
                 <div class="tbs-row align-center"><label class="tbs-label-col">Drop Off Suburb</label><select id="rt_drop" class="tbs-input"><?php echo $transit_html; ?></select></div>
             </div>
 
-            <button type="button" id="tbs_search_btn" class="tbs-btn-primary" style="margin-bottom:20px; padding:12px 30px; font-size:16px;">Search Available Shuttles</button>
+            <button type="button" id="tbs_search_btn" class="tbs-btn-primary" style="margin-bottom:20px; padding:12px 30px; font-size:16px; background-color:#b6c740 !important; border-color:#97aa14 !important;">Search Available Shuttles</button>
 
             <div id="tbs_step_2" style="display:none; margin-top:20px;">
                 <h2 class="tbs-title">Select Shuttle Schedule</h2>
@@ -115,7 +117,7 @@ function tbs_render_booking_form() {
                     <h4 class="tbs-blue" style="margin-bottom:10px;"><span id="dynamic_fw_date"></span></h4>
                     <div class="tbs-table-responsive">
                         <table class="tbs-table" id="fw_table">
-                            <thead><tr><th>Select</th><th>Departure Time</th><th>Shuttle Service</th><th>From</th><th>To</th></tr></thead>
+                            <thead><tr><th>Select</th><th>Departure Time / Window</th><th>Shuttle Service</th><th>From</th><th>To</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -125,7 +127,7 @@ function tbs_render_booking_form() {
                     <h4 class="tbs-blue" style="margin-top:20px; margin-bottom:10px;"><span id="dynamic_rt_date"></span></h4>
                     <div class="tbs-table-responsive">
                         <table class="tbs-table" id="rt_table">
-                            <thead><tr><th>Select</th><th>Departure Time</th><th>Shuttle Service</th><th>From</th><th>To</th></tr></thead>
+                            <thead><tr><th>Select</th><th>Departure Time / Window</th><th>Shuttle Service</th><th>From</th><th>To</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -153,7 +155,7 @@ function tbs_render_booking_form() {
                     <textarea class="tbs-input" id="p_comment" rows="3" style="width:100%; max-width:100%; height:auto;"></textarea>
                 </div>
 
-                <button type="button" id="tbs_proceed_woo" class="tbs-btn-primary" style="margin-top:30px; font-size:18px; padding:15px 30px; width:100%;">Proceed to Secure Payment</button>
+                <button type="button" id="tbs_proceed_woo" class="tbs-btn-primary" style="margin-top:30px; font-size:18px; padding:15px 30px; width:100%; background-color:#337ab7 !important;">Proceed to Secure Payment</button>
             </div>
         </form>
     </div>
@@ -162,7 +164,7 @@ function tbs_render_booking_form() {
         .tbs-wrapper { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #333; width: 100%; max-width: 100%; margin: auto; font-size: 15px; background: #fff; padding: 20px; box-sizing: border-box; }
         .tbs-section { margin-bottom: 30px; }
         .tbs-title { font-size: 24px; font-weight: normal; color: #333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom:10px; }
-        .tbs-blue { color: #337ab7 !important; font-size: 18px; }
+        .tbs-blue { color: #1c2333 !important; font-size: 18px; }
         .tbs-row { display: flex; flex-wrap: wrap; margin-bottom: 15px; align-items: center;}
         .tbs-ticket-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #f9f9f9; }
         .tbs-label-col { width: 100%; max-width: 300px; font-weight: bold; font-size: 14px; margin-bottom: 5px;}
@@ -170,7 +172,7 @@ function tbs_render_booking_form() {
         .tbs-label-block { display: block; font-weight: bold; font-size: 13px; margin-bottom: 8px; }
         .tbs-btn-group { display: inline-flex; width: 100%; max-width: 350px;}
         .tbs-btn-item { flex:1; background: #fff; border: 1px solid #ccc; padding: 10px 16px; font-size: 14px; cursor: pointer; color: #333; text-align:center;}
-        .tbs-btn-item.active { background: #337ab7 !important; color: #fff !important; border-color: #2e6da4 !important; z-index: 2; }
+        .tbs-btn-item.active { background: #b6c740 !important; color: #fff !important; border-color: #97aa14 !important; z-index: 2; }
         .tbs-btn-item.disabled { background: #eee; color: #999; pointer-events:none; }
         .tbs-qty-control { display: flex; gap: 10px; align-items: center; justify-content: flex-end; min-width: 120px; }
         .tbs-qty-btn { width: 38px; height: 38px; border: none; color: #fff; font-size: 22px; font-weight: bold; cursor: pointer; border-radius:4px; display: flex; align-items: center; justify-content: center;}
@@ -183,11 +185,12 @@ function tbs_render_booking_form() {
         .tbs-table-responsive { width: 100%; overflow-x: auto; margin-bottom:20px; border-radius: 4px; border: 1px solid #ddd;}
         .tbs-table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 14px; }
         .tbs-table th, .tbs-table td { border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; padding: 12px; text-align: left; }
-        .tbs-table th { background: #f4f6f8 !important; color: #333 !important; font-weight: bold !important; }
+        .tbs-table th { background: #1c2333 !important; color: #fff !important; font-weight: bold !important; }
         .tbs-table tbody tr:hover { background-color: #f9f9f9; }
         .tbs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
         .tbs-form-group { width: 100%; }
-        .tbs-live-total { font-size: 28px; font-weight: bold; margin: 30px 0; color: #2271b1; background:#f4f6f8; padding:20px; border-radius:4px; text-align:center; border: 1px solid #b3d4fc;}
+        .tbs-live-total { font-size: 28px; font-weight: bold; margin: 30px 0; color: #1c2333; background:#f4f6f8; padding:20px; border-radius:4px; text-align:center; border: 1px solid #ddd;}
+        .tbs-window-notice { display:block; font-size:11px; color:#777; font-weight:normal; margin-top:3px; }
         @media (max-width: 768px) {
             .tbs-grid-2 { grid-template-columns: 1fr; }
             .tbs-row { flex-direction: column; align-items: flex-start; }
@@ -235,12 +238,28 @@ function tbs_render_booking_form() {
             $('#tbs_step_2').slideUp();
         });
 
-        // 3. Qty Adjust
+        // 3. Qty Adjust with Strict Max 9 Passengers Limit Check
         $('.tbs-qty-btn').click(function() {
             let inp = $(this).siblings('input');
             let val = parseInt(inp.val(), 10) || 0;
-            if($(this).hasClass('plus')) inp.val(val + 1);
-            else if($(this).hasClass('minus') && val > 0) inp.val(val - 1);
+            
+            // Calculate hypothetical next total to avoid crossing 9 passengers
+            if ($(this).hasClass('plus')) {
+                let ad = parseInt($('#qty_ad').val(), 10) || 0;
+                let ch = parseInt($('#qty_ch').val(), 10) || 0;
+                let to = parseInt($('#qty_to').val(), 10) || 0;
+                
+                if ((ad + ch + to) >= 9 && (inp.attr('id') === 'qty_ad' || inp.attr('id') === 'qty_ch' || inp.attr('id') === 'qty_to')) {
+                    $('#tbs-pax-warning').slideDown();
+                    return;
+                }
+                inp.val(val + 1);
+            } else if ($(this).hasClass('minus') && val > 0) {
+                // Keep at least 1 adult if trying to minus adult
+                if(inp.attr('id') === 'qty_ad' && val <= 1) return;
+                inp.val(val - 1);
+                $('#tbs-pax-warning').slideUp();
+            }
             calcFare();
         });
 
@@ -249,7 +268,7 @@ function tbs_render_booking_form() {
             calcFare();
         });
 
-        // 4. Dynamic Table Render with Updated 12-Hour Lock Filter
+        // 4. Dynamic Table Render with Departure Window Logic Injection
         function renderServicesTable(tableId, dataArray, dateStr, reqPickup, reqDrop, radioName) {
             let tbody = $(tableId + ' tbody');
             tbody.empty();
@@ -273,9 +292,25 @@ function tbs_render_booking_form() {
 
                     if(diffHrs >= 12) {
                         hasAvailableTime = true;
+                        
+                        // Injection of dynamic pickup window based on time configs
+                        let windowNotice = '';
+                        if(row.time.trim() === '5:00 AM') {
+                            windowNotice = '<span class="tbs-window-notice" style="color:#d9534f; font-weight:bold;">(Window: 4:50 AM - 5:00 AM | Departs sharp at 5:00 AM)</span>';
+                        } else {
+                            let startMin = m - 10;
+                            let startHour = h;
+                            if(startMin < 0) { startMin = 50; startHour = h - 1; }
+                            let ampm = startHour >= 12 ? 'PM' : 'AM';
+                            let displayHour = startHour % 12;
+                            displayHour = displayHour ? displayHour : 12;
+                            let startMinStr = startMin < 10 ? '0'+startMin : startMin;
+                            windowNotice = `<span class="tbs-window-notice">(Window: ${displayHour}:${startMinStr} ${ampm} - ${row.time})</span>`;
+                        }
+
                         let html = `<tr>
                             <td><input type="radio" name="${radioName}" value="${row.time} - ${row.srv}" checked></td>
-                            <td><strong>${row.time}</strong></td>
+                            <td><strong>${row.time}</strong>${windowNotice}</td>
                             <td>${row.srv}</td>
                             <td>${reqPickup}</td>
                             <td>${reqDrop}</td>
@@ -290,7 +325,7 @@ function tbs_render_booking_form() {
             }
         }
 
-        // 5. Search Button Action
+        // 5. Search Button Action with Date Sequence Validation
         $('#tbs_search_btn').click(function() {
             let fwDate = $('#fw_date').val();
             let rtDate = $('#rt_date').val();
@@ -300,12 +335,17 @@ function tbs_render_booking_form() {
 
             if(!fwDate) return alert('Please select a Date for Forward Journey.');
             if(isReturn && !rtDate) return alert('Please select a Date for Return Journey.');
+            
+            // Date Sequence Lock
+            if(isReturn && (new Date(rtDate) < new Date(fwDate))) {
+                return alert('Error: Return Journey date cannot be earlier than Forward Journey date.');
+            }
 
             let ad = parseInt($('#qty_ad').val(), 10) || 0, ch = parseInt($('#qty_ch').val(), 10) || 0, to = parseInt($('#qty_to').val(), 10) || 0;
             let totalPax = ad + ch + to;
             
             if(totalPax === 0) return alert('Please select at least 1 passenger ticket.');
-            if(totalPax > 10) return alert('Sorry! Each trip is limited to ONLY 10 PASSENGERS.');
+            if(totalPax > 9) return alert('Sorry! We can only take a maximum of 9 passengers per departure.');
 
             let fwDateObj = new Date(fwDate);
             $('#dynamic_fw_date').text(fwDateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
@@ -331,6 +371,7 @@ function tbs_render_booking_form() {
 
         $(document).on('change', 'input[type="radio"]', calcFare);
 
+        // 6. Updated Client Matrix Pricing Algorithm ($69 Single, $99 Family, +$20 Extras)
         function calcFare() {
             let isReturn = $('#tbs_trip_type').val() === 'return';
 
@@ -340,11 +381,17 @@ function tbs_render_booking_form() {
             let totalPax = ad + ch + to;
             
             let ratePerWay = 0;
-            if (totalPax === 1) ratePerWay = 66;
-            else if (totalPax === 2) ratePerWay = 99;
-            else if (totalPax === 3) ratePerWay = 119;
-            else if (totalPax === 4) ratePerWay = 139;
-            else if (totalPax >= 5) ratePerWay = 159;
+            
+            if (totalPax === 1) {
+                ratePerWay = 69; // Single person rate
+            } else if (totalPax >= 2) {
+                // 2 Adults (or first 2 pax) = $99 Family base rate
+                ratePerWay = 99;
+                // Every extra person after the first 2 costs $20
+                if (totalPax > 2) {
+                    ratePerWay += (totalPax - 2) * 20;
+                }
+            }
             
             let baseTotal = ratePerWay * (isReturn ? 2 : 1);
             
@@ -359,7 +406,7 @@ function tbs_render_booking_form() {
             return grandTotal;
         }
 
-        // 7. WooCommerce Checkout AJAX Trigger (Updated to pass all client required fields)
+        // 7. WooCommerce Checkout AJAX Trigger
         $('#tbs_proceed_woo').click(function(e) {
             e.preventDefault();
             let btn = $(this);

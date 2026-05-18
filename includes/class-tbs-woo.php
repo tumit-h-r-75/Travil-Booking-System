@@ -80,6 +80,7 @@ function tbs_add_order_item_meta($item, $cart_item_key, $values, $order) {
         $item->add_meta_data('Mobile', $values['pax_mobile']);
         $item->add_meta_data('Email', $values['pax_email']);
         $item->add_meta_data('Journey Date', $values['fw_date']);
+        $item->add_meta_data('Shuttle Service', $values['fw_service']);
         $item->add_meta_data('Trip Type', ucfirst($values['trip_type']));
         $item->add_meta_data('Flight Number', $values['flight_no']);
         $item->add_meta_data('Flight Departure Time', $values['flight_time']);
@@ -93,5 +94,59 @@ function tbs_add_order_item_meta($item, $cart_item_key, $values, $order) {
         
         $item->add_meta_data('Pax Matrix Breakdown', sprintf('Adults: %d | Children: %d | Toddlers: %d', $values['pax_adults'], $values['pax_children'], $values['pax_toddlers']));
         $item->add_meta_data('Suitcases Logged', $values['luggage_count']);
+
+        $item->add_meta_data('pax_adults', $values['pax_adults']);
+        $item->add_meta_data('pax_children', $values['pax_children']);
+        $item->add_meta_data('pax_toddlers', $values['pax_toddlers']);
     }
+}
+function tbs_get_booked_seats_count($date, $service_name) {
+    if (empty($date) || empty($service_name)) {
+        return 0;
+    }
+    
+    $orders = wc_get_orders(array(
+        'status' => array('processing', 'completed'),
+        'limit'  => -1, 
+    ));
+
+    $total_booked = 0;
+
+    foreach ($orders as $order) {
+        foreach ($order->get_items() as $item) {
+            $journey_date = $item->get_meta('Journey Date');
+            $shuttle_service = $item->get_meta('Shuttle Service');
+            
+            if ($journey_date === $date && $shuttle_service === $service_name) {
+                $adults   = intval($item->get_meta('pax_adults'));
+                $children = intval($item->get_meta('pax_children'));
+                $toddlers = intval($item->get_meta('pax_toddlers'));
+                
+                $total_booked += ($adults + $children + $toddlers);
+            }
+        }
+    }
+
+    return $total_booked;
+}
+
+add_action('wp_ajax_tbs_check_available_seats', 'tbs_check_available_seats_ajax');
+add_action('wp_ajax_nopriv_tbs_check_available_seats', 'tbs_check_available_seats_ajax');
+
+function tbs_check_available_seats_ajax() {
+    $date = sanitize_text_field($_POST['date']);
+    $service = sanitize_text_field($_POST['service']);
+    
+    if (empty($date) || empty($service)) {
+        wp_send_json_error('Missing parameters');
+    }
+
+    $booked_seats = tbs_get_booked_seats_count($date, $service);
+    $max_capacity = 9; 
+    $available_seats = $max_capacity - $booked_seats;
+
+    wp_send_json_success(array(
+        'booked' => $booked_seats,
+        'available' => $available_seats > 0 ? $available_seats : 0
+    ));
 }
