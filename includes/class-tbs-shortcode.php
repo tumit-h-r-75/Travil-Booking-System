@@ -55,10 +55,10 @@ function tbs_render_booking_form() {
         <div style="background:#fff9e6; border-left:4px solid #b6c740; padding:15px; margin-bottom:25px; border-radius:4px;">
             <strong style="color:#1c2333; font-size:16px;">⚠️ IMPORTANT BOOKING NOTICE:</strong>
             <ul style="margin:5px 0 0 20px; padding:0; font-size:14px; color:#475569; line-height: 1.5;">
-                <li>All bookings must be made with a minimum of <strong>12 hours prior notice</strong>.</li>
+                <li>All bookings must be made with a minimum of <strong>6 hours prior notice</strong>.</li>
                 <li><strong>Full prepayment</strong> is required to confirm and secure your airport shuttle seat.</li>
                 <li>Each trip has <strong>ONLY 10 SEATS AVAILABLE</strong>. Once full, bookings close immediately.</li>
-                <li>Please arrive <strong>5 minutes early</strong> before your service departure window.</li>
+                <li>Please arrive <strong>10 minutes early</strong> before your service departure window.</li>
             </ul>
         </div>
 
@@ -162,44 +162,64 @@ function tbs_render_booking_form() {
     </div>
 
     <style>
-        .tbs-wrapper { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #333; width: 100%; max-width: 100%; margin: auto; font-size: 15px; background: #fff; padding: 20px; box-sizing: border-box; }
-        .tbs-section { margin-bottom: 30px; }
-        .tbs-title { font-size: 24px; font-weight: normal; color: #333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom:10px; }
-        .tbs-blue { color: #1c2333 !important; font-size: 18px; }
-        .tbs-row { display: flex; flex-wrap: wrap; margin-bottom: 15px; align-items: center;}
-        .tbs-ticket-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #f9f9f9; }
-        .tbs-label-col { width: 100%; max-width: 300px; font-weight: bold; font-size: 14px; margin-bottom: 5px;}
-        .tbs-ticket-row .tbs-label-col { max-width: 100%; flex: 1; padding-right: 15px; margin: 0;}
-        .tbs-label-block { display: block; font-weight: bold; font-size: 13px; margin-bottom: 8px; }
-        .tbs-btn-group { display: inline-flex; width: 100%; max-width: 350px;}
-        .tbs-btn-item { flex:1; background: #fff; border: 1px solid #ccc; padding: 10px 16px; font-size: 14px; cursor: pointer; color: #333; text-align:center;}
-        .tbs-btn-item.active { background: #b6c740 !important; color: #fff !important; border-color: #97aa14 !important; z-index: 2; }
-        .tbs-btn-item.disabled { background: #eee; color: #999; pointer-events:none; }
-        .tbs-qty-control { display: flex; gap: 10px; align-items: center; justify-content: flex-end; min-width: 120px; }
-        .tbs-qty-btn { width: 38px; height: 38px; border: none; color: #fff; font-size: 22px; font-weight: bold; cursor: pointer; border-radius:4px; display: flex; align-items: center; justify-content: center;}
-        .tbs-qty-btn.minus { background: #d9534f !important; }
-        .tbs-qty-btn.plus { background: #5cb85c !important; }
-        .tbs-qty-control input { width: 60px; text-align: center; border: 1px solid #ccc; padding:8px; border-radius:4px; height: 38px; font-size:16px; pointer-events:none;}
-        .tbs-input { width: 100%; max-width: 400px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size:14px;}
-        .tbs-btn-primary { background: #337ab7 !important; color: #fff !important; border: 1px solid #2e6da4 !important; font-weight:bold; border-radius: 4px; cursor: pointer; transition: 0.3s;}
-        .tbs-btn-primary:hover { background: #286090 !important; }
-        .tbs-table-responsive { width: 100%; overflow-x: auto; margin-bottom:20px; border-radius: 4px; border: 1px solid #ddd;}
-        .tbs-table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 14px; }
-        .tbs-table th, .tbs-table td { border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; padding: 12px; text-align: left; }
-        .tbs-table th { background: #1c2333 !important; color: #fff !important; font-weight: bold !important; }
-        .tbs-table tbody tr:hover { background-color: #f9f9f9; }
-        .tbs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
-        .tbs-form-group { width: 100%; }
-        .tbs-live-total { font-size: 28px; font-weight: bold; margin: 30px 0; color: #1c2333; background:#f4f6f8; padding:20px; border-radius:4px; text-align:center; border: 1px solid #ddd;}
-        .tbs-window-notice { display:block; font-size:11px; color:#777; font-weight:normal; margin-top:3px; }
-        @media (max-width: 768px) {
-            .tbs-grid-2 { grid-template-columns: 1fr; }
-            .tbs-row { flex-direction: column; align-items: flex-start; }
-            .tbs-label-col { max-width: 100%; margin-bottom: 10px; }
-            .tbs-input, .tbs-btn-group { max-width: 100%; }
-            .tbs-ticket-row { flex-direction: column; align-items: flex-start; gap: 15px; }
-            .tbs-qty-control { width: 100%; justify-content: flex-start; }
-        }
+        /* মেইন কন্টেইনার */
+    .tbs-wrapper { 
+        font-family: 'Inter', sans-serif; 
+        color: #1e293b; 
+        max-width: 850px; 
+        margin: 30px auto; 
+        background: #ffffff; 
+        padding: 35px; 
+        border-radius: 16px; 
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); 
+        border: 1px solid #f0f2f5;
+        box-sizing: border-box; 
+    }
+
+    /* সেকশন এবং টাইটেল */
+    .tbs-section { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 25px; }
+    .tbs-title { font-size: 20px; font-weight: 700; color: #1e293b; margin: 0 0 20px 0; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+
+    /* রো এবং লেবেল */
+    .tbs-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+    .tbs-label-col { font-size: 15px; font-weight: 500; color: #475569; flex: 1; }
+    .tbs-blue { color: #2563eb !important; font-weight: 600; }
+
+    /* ইনপুট ফিল্ড */
+    .tbs-input { width: 60%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; transition: 0.2s; }
+    .tbs-input:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+    /* বাটন গ্রুপ (One way / Return) */
+    .tbs-btn-group { display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+    .tbs-btn-item { border: none; background: transparent; padding: 10px 20px; font-weight: 600; color: #64748b; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .tbs-btn-item.active { background: #ffffff; color: #2563eb; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+    /* কুয়ান্টিটি বাটন (Red/Green রিমুভ করা হয়েছে) */
+    .tbs-qty-control { display: inline-flex; align-items: center; background: #e2e8f0; border-radius: 30px; padding: 3px; }
+    .tbs-qty-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #ffffff; color: #1e293b; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .tbs-qty-btn:hover { background: #cbd5e1; }
+    .tbs-qty-control input { width: 40px; text-align: center; border: none; background: transparent; font-weight: 600; }
+
+    /* মেইন অ্যাকশন বাটন */
+    .tbs-btn-primary { background: #2563eb; color: #fff !important; border: none; border-radius: 10px; padding: 14px 25px; font-weight: 600; cursor: pointer; transition: 0.3s; width: 100%; }
+    .tbs-btn-primary:hover { background: #1d4ed8; }
+
+    /* টেবিল স্টাইল */
+    .tbs-table-responsive { width: 100%; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .tbs-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbs-table th { background: #f8fafc; color: #475569; padding: 14px; text-align: left; }
+    .tbs-table td { padding: 14px; border-bottom: 1px solid #e2e8f0; }
+
+    /* টোটাল অ্যামাউন্ট */
+    .tbs-live-total { background: #f1f5f9; color: #1e293b; font-size: 22px; font-weight: 700; text-align: right; padding: 18px 24px; border-radius: 10px; margin: 25px 0; border: 1px solid #cbd5e1; }
+    .tbs-live-total span { color: #2563eb; }
+
+    /* রেসপন্সিভ */
+    @media (max-width: 768px) {
+        .tbs-grid-2 { grid-template-columns: 1fr; }
+        .tbs-row { flex-direction: column; align-items: flex-start; }
+        .tbs-input { width: 100%; }
+    }
     </style>
 
     <script>
@@ -290,7 +310,7 @@ function tbs_render_booking_form() {
                     let svcDate = new Date(selYear, selMonth, selDay, h, m, 0);
                     let diffHrs = (svcDate.getTime() - now.getTime()) / (1000 * 60 * 60);
 
-                    if(diffHrs >= 12) {
+                    if(diffHrs >= 6) {
                         hasAvailableTime = true;
                         
                         let windowNotice = '';
